@@ -1,16 +1,20 @@
 const express = require("express");
-const router = express.Router();
 
 const {
-  getMetrics,
-  getServices,
+  getRecentMetrics,
+  getLatestMetrics,
   getServiceMetrics,
 } = require("../controllers/metricController");
 
-router.get("/", getMetrics);
+const router = express.Router();
 
-router.get("/services", getServices);
+// Dashboard
+router.get("/", getLatestMetrics);
 
-router.get("/service/:serviceName", getServiceMetrics);
+// Recent activity
+router.get("/recent", getRecentMetrics);
+
+// Service history
+router.get("/history/:serviceName", getServiceMetrics);
 
 module.exports = router;

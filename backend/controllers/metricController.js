@@ -1,6 +1,10 @@
 const Metric = require("../models/Metric");
 
-const getMetrics = async (req, res) => {
+/**
+ * Get recent metrics
+ * Returns the latest 100 metric records across all services
+ */
+const getRecentMetrics = async (req, res) => {
   try {
     const metrics = await Metric.find()
       .sort({ timestamp: -1 })
@@ -8,14 +12,22 @@ const getMetrics = async (req, res) => {
 
     res.status(200).json(metrics);
   } catch (error) {
+    console.error(error);
+
     res.status(500).json({
-      message: error.message,
+      success: false,
+      message: "Failed to fetch recent metrics.",
     });
   }
 };
-const getServices = async (req, res) => {
+
+/**
+ * Get latest metric for each service
+ * Used for the dashboard cards
+ */
+const getLatestMetrics = async (req, res) => {
   try {
-    const services = await Metric.aggregate([
+    const metrics = await Metric.aggregate([
       {
         $sort: {
           timestamp: -1,
@@ -34,34 +46,53 @@ const getServices = async (req, res) => {
           newRoot: "$latestMetric",
         },
       },
+      {
+        $sort: {
+          serviceName: 1,
+        },
+      },
     ]);
 
-    res.status(200).json(services);
+    res.status(200).json(metrics);
   } catch (error) {
+    console.error(error);
+
     res.status(500).json({
-      message: error.message,
+      success: false,
+      message: "Failed to fetch latest metrics.",
     });
   }
 };
+
+/**
+ * Get historical metrics for a specific service
+ * Used for charts and analytics
+ */
 const getServiceMetrics = async (req, res) => {
   try {
     const { serviceName } = req.params;
 
     const metrics = await Metric.find({
       serviceName,
-    }).sort({
-      timestamp: 1,
-    });
+    })
+      .sort({
+        timestamp: -1,
+      })
+      .limit(100);
 
     res.status(200).json(metrics);
   } catch (error) {
+    console.error(error);
+
     res.status(500).json({
-      message: error.message,
+      success: false,
+      message: "Failed to fetch service metrics.",
     });
   }
 };
+
 module.exports = {
-  getMetrics,
-  getServices,
+  getRecentMetrics,
+  getLatestMetrics,
   getServiceMetrics,
 };
